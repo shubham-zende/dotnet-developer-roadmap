@@ -15,7 +15,17 @@
             //    Console.WriteLine(p.Fibbonacci(i) + " ");
             //}
 
-            p.Fibbonacci1();
+            //p.Fibbonacci1();
+            //p.Fibbonacci2();
+
+            /// Patterns
+            //p.Pattern1();
+            //p.Pattern2();
+            //p.Pattern3();
+            //p.Pattern4();
+            //p.Pattern5();
+            //p.Pattern6();
+
 
             Console.ReadLine();
         }

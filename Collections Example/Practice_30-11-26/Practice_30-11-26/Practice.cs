@@ -68,5 +68,87 @@ namespace Practice_30_11_26
                 a = b - a;
             }
         }
+        public void Fibbonacci2()
+        {
+            int n = 34, a = 0, b = 1;
+            for (; a <= n;)
+            {
+                Console.WriteLine(a + " ");
+                b = a + b;
+                a = b - a;
+            }
+        }
+
+        public void Pattern1()
+        {
+            int k = 1;
+            for(int i = 1; i <= 5; i++)
+            {
+                for(int j = 1; j <= 5; j++)
+                {
+                    Console.Write(k + " ");
+                    k++;
+                }
+                Console.WriteLine();
+            }
+        }
+        public void Pattern2() 
+        { 
+            for(int i = 1; i <= 5; i++)
+            {
+                for(int j = 1; j <= i; j++)
+                {
+                    Console.Write(j + " ");
+                }
+                Console.WriteLine();
+            }
+        
+        }
+        public void Pattern3()
+        {
+            for (int i = 1;  i<= 5; i++)
+            {
+                for(int j = 1; j <= i; j++)
+                {
+                    Console.Write(i + " ");
+                }
+                Console.WriteLine();
+            }
+        }
+        public void Pattern4()
+        {
+            int k = 5;
+            for(int i = 1; i <= 5; i++)
+            {
+                for(int j = 1; j <= k; j++)
+                {
+                    Console.Write(j + " ");
+                }
+                k--;
+                Console.WriteLine();
+            }
+        }
+        public void Pattern5()
+        {
+            for(int i = 5; i >= 1; i--)
+            {
+                for(int j = 5; j >= i; j--)
+                {
+                    Console.Write(j + " ");
+                }
+                Console.WriteLine();
+            }
+        }
+        public void Pattern6()
+        {
+            for(int i = 1; i <= 5; i++)
+            {
+                for(int j = 5; j >= i; j--)
+                {
+                    Console.Write(j + " ");
+                }
+                Console.WriteLine();
+            }
+        }
     }
 }
