@@ -25,6 +25,9 @@
             //p.Pattern4();
             //p.Pattern5();
             //p.Pattern6();
+            p.Pattern7();
+            p.Pattern8();
+            p.Pattern9();
 
 
             Console.ReadLine();
