@@ -150,5 +150,42 @@ namespace Practice_30_11_26
                 Console.WriteLine();
             }
         }
+        public void Pattern7()
+        {
+            for(int i =1; i <= 5; i++)  
+            {
+                for(int j =5; j>= i; j--)
+                {
+                    Console.Write("* ");
+                }
+                Console.WriteLine();
+            }
+        }
+        public void Pattern8()
+        {
+            for(int i = 1; i <= 5; i++)
+            {
+                for(int j = 1; j <= i; j++)
+                {
+                    Console.Write("* ");
+                }
+                Console.WriteLine();
+            }
+        }
+        public void Pattern9()
+        {
+            for (int i = 1; i <= 5; i++)
+            {
+                for (int j = 5; j > i; j--)
+                {
+                    Console.Write(" ");
+                }
+                for (int k = 1; k <= i; k++)
+                {
+                    Console.Write("* ");
+                }
+                Console.WriteLine();
+            }
+        }
     }
 }
