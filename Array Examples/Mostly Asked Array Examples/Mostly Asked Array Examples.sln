@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mostly Asked Array Examples", "Mostly Asked Array Examples\Mostly Asked Array Examples.csproj", "{4CE9AD15-B451-4E34-B868-19649E298B52}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4CE9AD15-B451-4E34-B868-19649E298B52}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4CE9AD15-B451-4E34-B868-19649E298B52}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4CE9AD15-B451-4E34-B868-19649E298B52}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4CE9AD15-B451-4E34-B868-19649E298B52}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {72AA5C5A-34FD-43B8-80EA-816915C41974}
+	EndGlobalSection
+EndGlobal
