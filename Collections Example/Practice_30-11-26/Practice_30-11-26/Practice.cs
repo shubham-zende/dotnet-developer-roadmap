@@ -12,7 +12,7 @@ namespace Practice_30_11_26
         public void AddOf1st10nums()
         {
             int sum = 0, i;
-            for(i = 1; i <= 10; i++)
+            for (i = 1; i <= 10; i++)
             {
                 sum += i;
             }
@@ -23,7 +23,7 @@ namespace Practice_30_11_26
             int n, fact = 1;
             Console.WriteLine("Enter a number to find factorial : ");
             n = Convert.ToInt32(Console.ReadLine());
-            for (int i = 1; i <= n ; i++)
+            for (int i = 1; i <= n; i++)
             {
                 fact *= i;
             }
@@ -34,9 +34,9 @@ namespace Practice_30_11_26
             int n, cnt = 0;
             Console.WriteLine("Enter a number to check if it is prime or not : ");
             n = Convert.ToInt32(Console.ReadLine());
-            for(int i = 2; i <= n/2; i++)
+            for (int i = 2; i <= n / 2; i++)
             {
-                if(n % i == 0)
+                if (n % i == 0)
                 {
                     cnt++;
                     break;
@@ -61,7 +61,7 @@ namespace Practice_30_11_26
         public void Fibbonacci1()
         {
             int n = 10, a = 0, b = 1;
-            for(int i = 0; i <= n; i++)
+            for (int i = 0; i <= n; i++)
             {
                 Console.Write(a + " ");
                 b = a + b;
@@ -82,9 +82,9 @@ namespace Practice_30_11_26
         public void Pattern1()
         {
             int k = 1;
-            for(int i = 1; i <= 5; i++)
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j = 1; j <= 5; j++)
+                for (int j = 1; j <= 5; j++)
                 {
                     Console.Write(k + " ");
                     k++;
@@ -92,23 +92,23 @@ namespace Practice_30_11_26
                 Console.WriteLine();
             }
         }
-        public void Pattern2() 
-        { 
-            for(int i = 1; i <= 5; i++)
+        public void Pattern2()
+        {
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j = 1; j <= i; j++)
+                for (int j = 1; j <= i; j++)
                 {
                     Console.Write(j + " ");
                 }
                 Console.WriteLine();
             }
-        
+
         }
         public void Pattern3()
         {
-            for (int i = 1;  i<= 5; i++)
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j = 1; j <= i; j++)
+                for (int j = 1; j <= i; j++)
                 {
                     Console.Write(i + " ");
                 }
@@ -118,9 +118,9 @@ namespace Practice_30_11_26
         public void Pattern4()
         {
             int k = 5;
-            for(int i = 1; i <= 5; i++)
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j = 1; j <= k; j++)
+                for (int j = 1; j <= k; j++)
                 {
                     Console.Write(j + " ");
                 }
@@ -130,9 +130,9 @@ namespace Practice_30_11_26
         }
         public void Pattern5()
         {
-            for(int i = 5; i >= 1; i--)
+            for (int i = 5; i >= 1; i--)
             {
-                for(int j = 5; j >= i; j--)
+                for (int j = 5; j >= i; j--)
                 {
                     Console.Write(j + " ");
                 }
@@ -141,9 +141,9 @@ namespace Practice_30_11_26
         }
         public void Pattern6()
         {
-            for(int i = 1; i <= 5; i++)
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j = 5; j >= i; j--)
+                for (int j = 5; j >= i; j--)
                 {
                     Console.Write(j + " ");
                 }
@@ -152,9 +152,9 @@ namespace Practice_30_11_26
         }
         public void Pattern7()
         {
-            for(int i =1; i <= 5; i++)  
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j =5; j>= i; j--)
+                for (int j = 5; j >= i; j--)
                 {
                     Console.Write("* ");
                 }
@@ -163,9 +163,9 @@ namespace Practice_30_11_26
         }
         public void Pattern8()
         {
-            for(int i = 1; i <= 5; i++)
+            for (int i = 1; i <= 5; i++)
             {
-                for(int j = 1; j <= i; j++)
+                for (int j = 1; j <= i; j++)
                 {
                     Console.Write("* ");
                 }
@@ -185,6 +185,85 @@ namespace Practice_30_11_26
                     Console.Write("* ");
                 }
                 Console.WriteLine();
+            }
+        }
+
+        public void CountDigits()
+        {
+            int n, count = 0;
+            Console.WriteLine("Enter a number to count digits : ");
+            n = Convert.ToInt32(Console.ReadLine());
+            while (n > 0)
+            {
+                count++;
+                n = n / 10;
+            }
+            Console.WriteLine("Number of digits: " + count);
+        }
+
+        public void ReverseNumber()
+        {
+            int n, rem, sum = 0;
+            Console.WriteLine("Enter a number to reverse : ");
+            n = Convert.ToInt32(Console.ReadLine());
+            while (n > 0)
+            {
+                rem = n % 10;
+                sum = rem + (sum * 10);
+                n = n / 10;
+            }
+            Console.WriteLine($"Reveresed number is : {sum}");
+        }
+        public void Pallindrome()
+        {
+            int n = 121, rem, sum = 0;
+            int m = n;
+            while (n > 0)
+            {
+                rem = n % 10;
+                sum = rem + (sum * 10);
+                n = n / 10;
+            }
+            if (sum == m)
+            {
+                Console.WriteLine("It is a pallindrome number.");
+            }
+            else
+            {
+                Console.WriteLine("It is not a pallindrome number.");
+            }
+        }
+        public void Amstrong()
+        {
+            int n = 1634, rem, sum = 0, p = 0, m = n;
+            while (n > 0)
+            {
+                p++;
+                n = n / 10;
+            }
+            n = m;
+            while (n > 0)
+            {
+                rem = n % 10;
+                sum = sum + (int)Math.Pow(rem, p);
+                n = n / 10;
+            }
+            if (sum == m)
+            {
+                Console.WriteLine("It is an armstrong number.");
+            }
+            else
+            {
+                Console.WriteLine("It is not an armstrong number.");
+            }
+        }
+
+        public void ForeachExample()
+        {
+            string[] fruits = { "Apple", "Banana", "Mango", "Orange" };
+            foreach(string fruit in fruits)
+            {
+                Console.WriteLine(fruit + " ");
             }
         }
     }

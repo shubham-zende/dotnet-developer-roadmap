@@ -25,10 +25,18 @@
             //p.Pattern4();
             //p.Pattern5();
             //p.Pattern6();
-            p.Pattern7();
-            p.Pattern8();
-            p.Pattern9();
+            //p.Pattern7();
+            //p.Pattern8();
+            //p.Pattern9();
 
+
+            // while loop examples
+            //p.CountDigits();
+            //p.ReverseNumber();
+            //p.Pallindrome();
+            //p.Amstrong();
+
+            p.ForeachExample();
 
             Console.ReadLine();
         }
