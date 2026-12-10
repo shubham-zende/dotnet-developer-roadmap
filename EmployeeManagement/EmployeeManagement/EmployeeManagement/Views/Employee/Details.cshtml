@@ -1,0 +1,52 @@
+@model Employee
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<div class="container mt-2">
+    <div class="card shadow-sm mt-2 mx-auto" style="max-width: 600px;">
+        <div class="card-header text-center">
+            <h2>Employee Details</h2>
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered mb-3">
+                <tbody>
+                    <tr><th class="bg-light w-25">Employee Id</th><td>@Model.Id</td></tr>
+                    <tr><th class="bg-light">Name</th><td>@Model.Name</td></tr>
+                    <tr><th class="bg-light">Email</th><td>@Model.Email</td></tr>
+                    <tr><th class="bg-light">Department</th><td>@Model.Department.Name</td></tr>
+                    <tr><th class="bg-light">Pincode</th><td>@Model.Pincode</td></tr>
+                    <tr><th class="bg-light">City</th><td>@Model.City.Name</td></tr>
+                    <tr><th class="bg-light">State</th><td>@Model.City.State.Name</td></tr>
+                    <tr><th class="bg-light">Country</th><td>@Model.City.State.Country.Name</td></tr>
+                </tbody>
+            </table>
+
+            @if (Model.Experiences.Any())
+            {
+                <h5>Past Experience</h5>
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr><th>Company</th><th>Designation</th><th>From</th><th>To</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var x in Model.Experiences.OrderByDescending(x => x.StartDate))
+                        {
+                            <tr>
+                                <td>@x.CompanyName</td>
+                                <td>@x.Designation</td>
+                                <td>@x.StartDate.ToString("dd-MMM-yyyy")</td>
+                                <td>@x.EndDate.ToString("dd-MMM-yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            <div class="text-center">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-success">Edit</a>
+                <a asp-action="Index" class="btn btn-secondary">Back</a>
+            </div>
+        </div>
+    </div>
+</div>
