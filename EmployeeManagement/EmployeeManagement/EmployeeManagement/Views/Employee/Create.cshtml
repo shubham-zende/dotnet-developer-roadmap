@@ -1,0 +1,26 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = "Add Employee";
+}
+
+<div class="container mt-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-center">Add Employee</h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <partial name="_EmployeeForm" model="Model" />
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success">Save Employee</button>
+                    <a asp-action="Index" class="btn btn-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

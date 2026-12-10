@@ -1,0 +1,27 @@
+@model EmployeeFormViewModel
+@{
+    ViewData["Title"] = "Edit Employee";
+}
+
+<div class="container mt-2">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="text-center">Edit Employee</h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                <input type="hidden" asp-for="Id" />
+                <partial name="_EmployeeForm" model="Model" />
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-success">Update Employee</button>
+                    <a asp-action="Index" class="btn btn-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
