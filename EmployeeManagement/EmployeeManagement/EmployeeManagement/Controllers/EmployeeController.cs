@@ -1,44 +1,29 @@
-using EmployeeManagement.Data;
-using EmployeeManagement.Models.Entities;
+using EmployeeManagement.Services;
 using EmployeeManagement.ViewModels;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.Controllers
 {
-    // NOTE (Phase 1): still talks to the DbContext directly. Phase 2 moves this
-    // logic into EmployeeService/EmployeeRepository so the controller stays thin.
     public class EmployeeController : Controller
     {
-        private readonly AppDbContext _db;
+        private readonly IEmployeeService _employeeService;
+        private readonly IPhotoService _photoService;
 
-        public EmployeeController(AppDbContext db)
+        public EmployeeController(IEmployeeService employeeService, IPhotoService photoService)
         {
-            _db = db;
+            _employeeService = employeeService;
+            _photoService = photoService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search, int? departmentId, int page = 1, int pageSize = 10)
         {
-            var employees = await _db.Employees
-                .AsNoTracking()
-                .Include(e => e.Department)
-                .Include(e => e.City).ThenInclude(c => c.State)
-                .OrderByDescending(e => e.Id)
-                .ToListAsync();
-
-            return View(employees);
+            var model = await _employeeService.GetListAsync(search, departmentId, page, pageSize);
+            return View(model);
         }
 
         public async Task<IActionResult> Details(int id)
         {
-            var employee = await _db.Employees
-                .AsNoTracking()
-                .Include(e => e.Department)
-                .Include(e => e.City).ThenInclude(c => c.State).ThenInclude(s => s.Country)
-                .Include(e => e.Experiences)
-                .FirstOrDefaultAsync(e => e.Id == id);
-
+            var employee = await _employeeService.GetDetailsAsync(id);
             if (employee == null)
             {
                 return NotFound();
@@ -50,7 +35,7 @@ namespace EmployeeManagement.Controllers
         public async Task<IActionResult> Create()
         {
             var model = new EmployeeFormViewModel();
-            await LoadDropdownsAsync(model);
+            await _employeeService.LoadFormDataAsync(model);
             return View(model);
         }
 
@@ -58,49 +43,30 @@ namespace EmployeeManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(EmployeeFormViewModel model)
         {
-            await ValidateEmailIsUniqueAsync(model);
-
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                await LoadDropdownsAsync(model);
-                return View(model);
+                var result = await _employeeService.CreateAsync(model);
+                if (result.Succeeded)
+                {
+                    TempData["Success"] = "Employee added successfully.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError(result.ErrorField, result.ErrorMessage);
             }
 
-            var employee = new Employee
-            {
-                Name = model.Name.Trim(),
-                Email = model.Email.Trim(),
-                DepartmentId = model.DepartmentId!.Value,
-                Pincode = model.Pincode,
-                CityId = model.CityId!.Value,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _db.Employees.Add(employee);
-            await _db.SaveChangesAsync();
-
-            TempData["Success"] = "Employee added successfully.";
-            return RedirectToAction(nameof(Index));
+            await _employeeService.LoadFormDataAsync(model);
+            return View(model);
         }
 
         public async Task<IActionResult> Edit(int id)
         {
-            var employee = await _db.Employees.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
-            if (employee == null)
+            var model = await _employeeService.GetForEditAsync(id);
+            if (model == null)
             {
                 return NotFound();
             }
 
-            var model = new EmployeeFormViewModel
-            {
-                Id = employee.Id,
-                Name = employee.Name,
-                Email = employee.Email,
-                DepartmentId = employee.DepartmentId,
-                Pincode = employee.Pincode,
-                CityId = employee.CityId
-            };
-            await LoadDropdownsAsync(model);
             return View(model);
         }
 
@@ -110,80 +76,61 @@ namespace EmployeeManagement.Controllers
         {
             if (id != model.Id)
             {
-                return NotFound();
+                return BadRequest();
             }
 
-            await ValidateEmailIsUniqueAsync(model);
-
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                await LoadDropdownsAsync(model);
-                return View(model);
+                var result = await _employeeService.UpdateAsync(model);
+                if (result.Succeeded)
+                {
+                    TempData["Success"] = "Employee updated successfully.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                ModelState.AddModelError(result.ErrorField, result.ErrorMessage);
             }
 
-            var employee = await _db.Employees.FirstOrDefaultAsync(e => e.Id == id);
-            if (employee == null)
-            {
-                return NotFound();
-            }
-
-            // Copy only editable fields so CreatedAt / PhotoFileName are never overwritten.
-            employee.Name = model.Name.Trim();
-            employee.Email = model.Email.Trim();
-            employee.DepartmentId = model.DepartmentId!.Value;
-            employee.Pincode = model.Pincode;
-            employee.CityId = model.CityId!.Value;
-            employee.UpdatedAt = DateTime.UtcNow;
-
-            await _db.SaveChangesAsync();
-
-            TempData["Success"] = "Employee updated successfully.";
-            return RedirectToAction(nameof(Index));
+            await _employeeService.LoadFormDataAsync(model);
+            return View(model);
         }
 
-        // TODO (Phase 6): make Delete a POST with confirmation and anti-forgery token.
-        public async Task<IActionResult> Delete(int id)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id, string? returnUrl)
         {
-            var employee = await _db.Employees.FirstOrDefaultAsync(e => e.Id == id);
-            if (employee != null)
+            bool deleted = await _employeeService.DeleteAsync(id);
+            TempData[deleted ? "Success" : "Error"] = deleted
+                ? "Employee deleted successfully."
+                : "Employee not found. It may already have been deleted.";
+
+            
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
             {
-                _db.Employees.Remove(employee);
-                await _db.SaveChangesAsync();
-                TempData["Success"] = "Employee deleted successfully.";
+                return LocalRedirect(returnUrl);
             }
 
             return RedirectToAction(nameof(Index));
         }
 
-        private async Task ValidateEmailIsUniqueAsync(EmployeeFormViewModel model)
+        [ResponseCache(NoStore = true)]
+        public async Task<IActionResult> Photo(int id)
         {
-            if (string.IsNullOrWhiteSpace(model.Email))
+            var fileName = await _employeeService.GetPhotoFileNameAsync(id);
+            var fullPath = fileName == null ? null : _photoService.GetFullPath(fileName);
+
+            if (fullPath == null)
             {
-                return;
+                return File("~/images/no-photo.svg", "image/svg+xml");
             }
 
-            var email = model.Email.Trim();
-            var taken = await _db.Employees.AnyAsync(e => e.Email == email && e.Id != model.Id);
-            if (taken)
-            {
-                ModelState.AddModelError(nameof(model.Email), "This Email Address is already registered.");
-            }
+            return PhysicalFile(fullPath, _photoService.GetContentType(fileName!));
         }
 
-        private async Task LoadDropdownsAsync(EmployeeFormViewModel model)
+        [AcceptVerbs("GET", "POST")]
+        public async Task<IActionResult> IsEmailAvailable(string? email, int id)
         {
-            model.Departments = await _db.Departments
-                .AsNoTracking()
-                .OrderBy(d => d.Name)
-                .Select(d => new SelectListItem(d.Name, d.Id.ToString()))
-                .ToListAsync();
-
-            // Temporary: lists every city. Phase 3 replaces this with the Pincode → City cascade.
-            model.Cities = await _db.Cities
-                .AsNoTracking()
-                .OrderBy(c => c.Name)
-                .Select(c => new SelectListItem(c.Name + " (" + c.State.Name + ")", c.Id.ToString()))
-                .ToListAsync();
+            return Json(await _employeeService.IsEmailAvailableAsync(email, id));
         }
     }
 }

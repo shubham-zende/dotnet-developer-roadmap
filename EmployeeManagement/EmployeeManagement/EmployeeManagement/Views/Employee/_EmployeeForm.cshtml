@@ -1,42 +1,104 @@
 @model EmployeeFormViewModel
+@using Microsoft.AspNetCore.Mvc.ViewFeatures
+@functions {
+    ViewDataDictionary TemplateRowViewData()
+    {
+        var viewData = new ViewDataDictionary(ViewData);
+        viewData.TemplateInfo.HtmlFieldPrefix = "Experiences[__index__]";
+        return viewData;
+    }
+}
 
-<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<input type="hidden" asp-for="Id" />
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
+<h5 class="mb-3">Basic Details</h5>
 <div class="row mb-3">
-    <div class="col-md-6">
-        <label asp-for="Name" class="form-label"></label>
+    <div class="col-md-6 mb-3 mb-md-0">
+        <label asp-for="Name" class="form-label"></label> <span class="text-danger">*</span>
         <input asp-for="Name" class="form-control" placeholder="Enter employee name" />
-        <span asp-validation-for="Name" class="text-danger"></span>
+        <span asp-validation-for="Name" class="text-danger small"></span>
     </div>
     <div class="col-md-6">
-        <label asp-for="Email" class="form-label"></label>
+        <label asp-for="Email" class="form-label"></label> <span class="text-danger">*</span>
         <input asp-for="Email" class="form-control" placeholder="name@example.com" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
 </div>
-
-<div class="row mb-3">
+<div class="row mb-4">
     <div class="col-md-6">
-        <label asp-for="DepartmentId" class="form-label"></label>
+        <label asp-for="DepartmentId" class="form-label"></label> <span class="text-danger">*</span>
         <select asp-for="DepartmentId" asp-items="Model.Departments" class="form-select">
             <option value="">-- Select Department --</option>
         </select>
-        <span asp-validation-for="DepartmentId" class="text-danger"></span>
-    </div>
-    <div class="col-md-6">
-        <label asp-for="Pincode" class="form-label"></label>
-        <input asp-for="Pincode" class="form-control" maxlength="6" inputmode="numeric" placeholder="6-digit pincode" />
-        <span asp-validation-for="Pincode" class="text-danger"></span>
+        <span asp-validation-for="DepartmentId" class="text-danger small"></span>
     </div>
 </div>
 
-<div class="row mb-3">
-    <div class="col-md-6">
-        <label asp-for="CityId" class="form-label"></label>
-        @* Phase 3: this becomes the Pincode → City cascade with State/Country auto-filled. *@
-        <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
-            <option value="">-- Select City --</option>
+<h5 class="mb-3">Location</h5>
+<div class="row mb-4">
+    <div class="col-md-3 mb-3 mb-md-0">
+        <label asp-for="Pincode" class="form-label"></label> <span class="text-danger">*</span>
+        <input asp-for="Pincode" class="form-control" maxlength="6" inputmode="numeric" autocomplete="off"
+               placeholder="6-digit pincode" data-lookup-url="@Url.Action("ByPincode", "Location")" />
+        <span asp-validation-for="Pincode" class="text-danger small"></span>
+        <div id="pincode-message" class="small mt-1"></div>
+    </div>
+    <div class="col-md-3 mb-3 mb-md-0">
+        <label asp-for="CityId" class="form-label"></label> <span class="text-danger">*</span>
+        <select asp-for="CityId" class="form-select">
+            <option value="">@(Model.CityOptions.Any() ? "-- Select City --" : "-- Enter pincode first --")</option>
+            @foreach (var city in Model.CityOptions)
+            {
+                <option value="@city.CityId" data-state="@city.StateName" data-country="@city.CountryName"
+                        selected="@(city.CityId == Model.CityId)">@city.CityName</option>
+            }
         </select>
-        <span asp-validation-for="CityId" class="text-danger"></span>
+        <span asp-validation-for="CityId" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3 mb-3 mb-md-0">
+        <label asp-for="StateName" class="form-label">State</label>
+        <input asp-for="StateName" class="form-control" readonly tabindex="-1" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="CountryName" class="form-label">Country</label>
+        <input asp-for="CountryName" class="form-control" readonly tabindex="-1" />
     </div>
 </div>
+
+<h5 class="mb-3">Profile Photo</h5>
+<div class="row mb-4 align-items-center">
+    <div class="col-auto">
+        <img id="photo-preview" class="rounded border object-fit-cover" width="100" height="100" alt="Photo preview"
+             src="@(Model.HasPhoto ? Url.Action("Photo", "Employee", new { id = Model.Id }) : Url.Content("~/images/no-photo.svg"))" />
+    </div>
+    <div class="col-md-6">
+        <input asp-for="Photo" type="file" class="form-control" accept=".jpg,.jpeg,.png" />
+        <div class="form-text">
+            JPG, JPEG or PNG, max 2 MB. @(Model.HasPhoto ? "Choose a new file to replace the current photo." : "")
+        </div>
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="form-text text-warning">If you had selected a photo, please select it again.</div>
+        }
+        <span asp-validation-for="Photo" class="text-danger small"></span>
+        <div id="photo-message" class="text-danger small"></div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Past Experience</h5>
+    <button type="button" id="add-experience" class="btn btn-outline-primary btn-sm">+ Add Experience</button>
+</div>
+
+<div id="experience-list">
+    @for (int i = 0; i < Model.Experiences.Count; i++)
+    {
+        <partial name="_ExperienceRow" for="Experiences[i]" />
+    }
+</div>
+<p id="no-experience" class="text-muted @(Model.Experiences.Any() ? "d-none" : "")">No past experience added.</p>
+
+<template id="experience-template">
+    <partial name="_ExperienceRow" model="new ExperienceViewModel()" view-data="TemplateRowViewData()" />
+</template>

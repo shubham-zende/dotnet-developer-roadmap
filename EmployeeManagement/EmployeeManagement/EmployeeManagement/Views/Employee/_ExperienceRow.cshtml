@@ -1,0 +1,38 @@
+@model ExperienceViewModel
+
+<div class="experience-row card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <strong class="experience-title">Experience</strong>
+        <button type="button" class="btn btn-outline-danger btn-sm remove-experience">Remove</button>
+    </div>
+    <div class="card-body">
+        <input type="hidden" asp-for="Id" />
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="CompanyName" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="CompanyName" class="form-control" />
+                <span asp-validation-for="CompanyName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Designation" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="Designation" class="form-control" />
+                <span asp-validation-for="Designation" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="StartDate" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="StartDate" class="form-control exp-start" />
+                <span asp-validation-for="StartDate" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="EndDate" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="EndDate" class="form-control exp-end" />
+                <span asp-validation-for="EndDate" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="JobDescription" class="form-label"></label>
+                <textarea asp-for="JobDescription" class="form-control" rows="2"></textarea>
+                <span asp-validation-for="JobDescription" class="text-danger small"></span>
+            </div>
+        </div>
+    </div>
+</div>

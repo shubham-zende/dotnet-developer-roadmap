@@ -1,57 +1,141 @@
-@model IEnumerable<Employee>
+@model EmployeeListViewModel
 @{
-    ViewData["Title"] = "Employee List";
+    ViewData["Title"] = "Employees";
+
+    var filterRoute = new Dictionary<string, string>
+    {
+        ["search"] = Model.Search ?? "",
+        ["departmentId"] = Model.DepartmentId?.ToString() ?? "",
+        ["pageSize"] = Model.PageSize.ToString()
+    };
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between mb-3">
-        <h2>Employee Management</h2>
-        <a asp-action="Create" class="btn btn-primary">+ Add Employee</a>
-    </div>
-
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">@TempData["Success"]</div>
-    }
-
-    <div class="table-responsive">
-        <table class="table table-bordered table-striped align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Department</th>
-                    <th>City</th>
-                    <th>State</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model.Any())
-                {
-                    foreach (var item in Model)
-                    {
-                        <tr>
-                            <td>@item.Name</td>
-                            <td>@item.Email</td>
-                            <td>@item.Department.Name</td>
-                            <td>@item.City.Name</td>
-                            <td>@item.City.State.Name</td>
-                            <td class="text-nowrap">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-success">View</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Edit</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
-                            </td>
-                        </tr>
-                    }
-                }
-                else
-                {
-                    <tr>
-                        <td colspan="6" class="text-center">No Employee Found</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h2 class="mb-0">Employees</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Add Employee</a>
 </div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-md-4">
+        <label for="search" class="form-label">Name</label>
+        <input type="text" id="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by name" />
+    </div>
+    <div class="col-md-3">
+        <label for="departmentId" class="form-label">Department</label>
+        <select id="departmentId" name="departmentId" class="form-select">
+            <option value="">All Departments</option>
+            @foreach (var d in Model.Departments)
+            {
+                <option value="@d.Value" selected="@(d.Value == Model.DepartmentId?.ToString())">@d.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label for="pageSize" class="form-label">Page size</label>
+        <select id="pageSize" name="pageSize" class="form-select" onchange="this.form.submit()">
+            @foreach (var size in EmployeeListViewModel.AllowedPageSizes)
+            {
+                <option value="@size" selected="@(size == Model.PageSize)">@size</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+<p class="text-muted mb-2">
+    @if (Model.TotalCount > 0)
+    {
+        <text>Showing @Model.FirstItemNumber–@Model.LastItemNumber of <strong>@Model.TotalCount</strong> employees</text>
+    }
+    else
+    {
+        <text>Total records: <strong>0</strong></text>
+    }
+</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:70px">Photo</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>City</th>
+                <th>State</th>
+                <th style="width:210px">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Employees.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center py-4">No employees found.</td>
+                </tr>
+            }
+            @foreach (var e in Model.Employees)
+            {
+                <tr>
+                    <td>
+                        <img src="@Url.Action("Photo", new { id = e.Id })" alt="Photo of @e.Name"
+                             width="48" height="48" class="rounded-circle border object-fit-cover" />
+                    </td>
+                    <td>@e.Name</td>
+                    <td>@e.Email</td>
+                    <td>@e.Department.Name</td>
+                    <td>@e.City.Name</td>
+                    <td>@e.City.State.Name</td>
+                    <td class="text-nowrap">
+                        <a asp-action="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-secondary">View</a>
+                        <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                        <form asp-action="Delete" asp-route-id="@e.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete @e.Name? This cannot be undone.');">
+                            <input type="hidden" name="returnUrl" value="@currentUrl" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    int startPage = Math.Max(1, Model.Page - 2);
+    int endPage = Math.Min(Model.TotalPages, startPage + 4);
+    startPage = Math.Max(1, endPage - 4);
+
+    <nav aria-label="Employee pages">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="filterRoute" asp-route-page="@(Model.Page - 1)">Previous</a>
+            </li>
+            @for (int p = startPage; p <= endPage; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-all-route-data="filterRoute" asp-route-page="@p">@p</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page == Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" asp-action="Index" asp-all-route-data="filterRoute" asp-route-page="@(Model.Page + 1)">Next</a>
+            </li>
+        </ul>
+    </nav>
+}
